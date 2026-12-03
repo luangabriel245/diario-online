@@ -1,0 +1,361 @@
+/* ==========================================================================
+   DIÁRIO DO PROFESSOR — style.css
+   --------------------------------------------------------------------------
+   Todo o visual do sistema.
+
+   Organização:
+     1. Variáveis (cores, fontes) e tema claro/escuro
+     2. Cabeçalho
+     3. Controles (botões e campos)
+     4. Resumo
+     5. Abas
+     6. Cartões e tabelas
+     7. Matrizes de notas e presença
+     8. Formulários em linha
+     9. Progresso e ficha do aluno
+    10. Janelas e avisos
+    11. Responsivo (celular) e acessibilidade
+
+   DICA: para mudar o visual inteiro, edite só as variáveis da seção 1.
+   ========================================================================== */
+
+/* ==========================================================================
+   1. VARIÁVEIS E TEMAS
+   ========================================================================== */
+/* TEMA CLARO (padrão). Cores: --bg fundo | --surface cartões | --ink texto | --muted texto secundário
+   --line bordas | --accent cor principal | --hl amarelo marca-texto | --ok/--warn/--bad estados
+   Os 'html/body' no fim do bloco dão margem segura em celulares com notch. */
+:root{
+  color-scheme:light;
+  --bg:#eef1f6; --grid:rgba(43,63,184,.06);
+  --surface:#ffffff; --surface2:#f5f7fb;
+  --ink:#16213e; --muted:#5b6580; --line:#d8deea;
+  --accent:#2b3fb8; --accent-h:#22329a; --accent-ink:#ffffff; --accent-soft:#e3e8fb;
+  --hl:#ffe45c; --hl-ink:#3a3000;
+  --ok:#137a4b; --ok-bg:#dcf2e6;
+  --warn:#8a5700; --warn-bg:#fdefc6;
+  --bad:#bd2f26; --bad-bg:#fbe0dd;
+  --info:#2b3fb8; --info-bg:#e3e8fb;
+  --mut-bg:#e8ebf2;
+  --shadow:0 1px 2px rgba(22,33,62,.06),0 8px 24px rgba(22,33,62,.07);
+  --font-display:'Bricolage Grotesque',Georgia,'Times New Roman',serif;
+  --font-body:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+/* TEMA ESCURO AUTOMÁTICO: segue a configuração do aparelho do usuário. */
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#0f1426; --grid:rgba(140,160,255,.06);
+    --surface:#171e36; --surface2:#1d2542;
+    --ink:#e8ecfa; --muted:#9aa5c8; --line:#2b3558;
+    --accent:#8ea0ff; --accent-h:#a9b6ff; --accent-ink:#0f1426; --accent-soft:#232d57;
+    --hl:#ffe45c; --hl-ink:#3a3000;
+    --ok:#5fd39a; --ok-bg:#16382b;
+    --warn:#f2c14e; --warn-bg:#3b2f10;
+    --bad:#ff8d84; --bad-bg:#40191a;
+    --info:#8ea0ff; --info-bg:#232d57;
+    --mut-bg:#232b49;
+    --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.35);
+  }
+}
+/* TEMA ESCURO FORÇADO: usado quando a página recebe data-theme="dark". */
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#0f1426; --grid:rgba(140,160,255,.06);
+  --surface:#171e36; --surface2:#1d2542;
+  --ink:#e8ecfa; --muted:#9aa5c8; --line:#2b3558;
+  --accent:#8ea0ff; --accent-h:#a9b6ff; --accent-ink:#0f1426; --accent-soft:#232d57;
+  --hl:#ffe45c; --hl-ink:#3a3000;
+  --ok:#5fd39a; --ok-bg:#16382b;
+  --warn:#f2c14e; --warn-bg:#3b2f10;
+  --bad:#ff8d84; --bad-bg:#40191a;
+  --info:#8ea0ff; --info-bg:#232d57;
+  --mut-bg:#232b49;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.35);
+}
+/* Evita que âncoras fiquem escondidas atrás da barra do sistema. */
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+/* Faz padding e borda entrarem no cálculo da largura (comportamento previsível). */
+*,*::before,*::after{box-sizing:border-box}
+/* Fundo com quadriculado discreto (caderno) e fonte padrão do texto. */
+body{
+  margin:0;background-color:var(--bg);color:var(--ink);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:28px 28px;
+  font-family:var(--font-body);font-size:16px;line-height:1.5;
+  -webkit-text-size-adjust:100%;
+}
+/* Títulos usam a fonte de destaque (Bricolage Grotesque). */
+h1,h2,h3{font-family:var(--font-display);margin:0;line-height:1.15;letter-spacing:-.01em}
+h1{font-size:1.7rem;font-weight:800}
+h2{font-size:1.25rem;font-weight:800}
+h3{font-size:1.05rem;font-weight:600}
+p{margin:0}
+/* Campos e botões herdam a fonte da página. */
+button,input,select,textarea{font:inherit;color:inherit}
+/* Contorno visível ao navegar pelo teclado (acessibilidade). */
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:6px}
+/* Contêiner central do sistema (largura máxima 1120px). */
+.app{max-width:1120px;margin:0 auto;padding:20px 16px 64px}
+
+/* ==========================================================================
+   2. CABEÇALHO
+   Título, seletor de semestre e botões do topo.
+   ========================================================================== */
+/* Linha do topo: marca à esquerda, ações à direita (quebra em telas pequenas). */
+.top{display:flex;flex-wrap:wrap;gap:14px 20px;align-items:center;justify-content:space-between;margin-bottom:18px}
+.brand p{color:var(--muted);font-size:.9rem;margin-top:2px}
+/* Palavra "Professor" com marca-texto amarelo. */
+.brand h1 span{background:linear-gradient(transparent 58%,var(--hl) 58%);padding:0 .1em}
+.top-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+/* Rótulo + seletor de semestre. */
+.sem-select{display:flex;align-items:center;gap:8px;font-weight:500;font-size:.92rem;color:var(--muted)}
+.sem-select select{min-width:120px}
+
+/* ==========================================================================
+   3. CONTROLES
+   Botões, campos de texto, selects e formulários.
+   ========================================================================== */
+/* BOTÃO base: borda fina, cantos arredondados e altura mínima confortável para toque. */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  border:1px solid var(--line);background:var(--surface);color:var(--ink);
+  padding:9px 15px;border-radius:10px;cursor:pointer;font-weight:500;line-height:1.2;
+  transition:background .15s,border-color .15s;min-height:40px;
+}
+.btn:hover{background:var(--surface2);border-color:var(--accent)}
+/* Botão principal (cor de destaque). */
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.primary:hover{background:var(--accent-h);border-color:var(--accent-h)}
+/* Botão de ação destrutiva em texto vermelho (ex.: Remover). */
+.btn.danger{color:var(--bad)}
+.btn.danger:hover{background:var(--bad-bg);border-color:var(--bad)}
+/* Botão destrutivo preenchido (confirmações de exclusão). */
+.btn.danger-solid{background:var(--bad);border-color:var(--bad);color:#fff}
+.btn.danger-solid:hover{filter:brightness(.92);background:var(--bad)}
+/* Botão pequeno. */
+.btn.sm{padding:6px 11px;min-height:34px;font-size:.9rem}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+/* Botão redondo só com ícone (fechar janela). */
+.icon-btn{border:none;background:transparent;cursor:pointer;width:36px;height:36px;border-radius:50%;font-size:1.1rem;color:var(--muted)}
+.icon-btn:hover{background:var(--mut-bg);color:var(--ink)}
+/* CAMPO de texto/select/textarea padrão. */
+.in{
+  width:100%;background:var(--surface);border:1px solid var(--line);border-radius:10px;
+  padding:9px 12px;min-height:40px;
+}
+.in:focus{border-color:var(--accent)}
+select.in{width:auto}
+textarea.in{resize:vertical;min-height:80px}
+/* Fonte monoespaçada (área do backup). */
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.82rem}
+/* Bloco rótulo + campo dos formulários. */
+.field{display:block;margin-bottom:14px}
+.field>span{display:block;font-weight:500;font-size:.9rem;margin-bottom:5px}
+.field .hint,.hint{color:var(--muted);font-size:.85rem}
+.form-err{color:var(--bad);font-weight:500;min-height:1.3em;margin:4px 0 6px;font-size:.92rem}
+/* Caixa de seleção com texto ao lado. */
+.check{display:flex;gap:10px;align-items:flex-start;margin-bottom:14px;cursor:pointer}
+.check input{margin-top:4px;width:18px;height:18px;accent-color:var(--accent)}
+/* Duas colunas nos formulários (uma só no celular). */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+@media(max-width:520px){.grid2{grid-template-columns:1fr}}
+
+/* ==========================================================================
+   4. RESUMO
+   Linha de regras e cartões de estatística do semestre.
+   ========================================================================== */
+/* Linha de regras do semestre acima dos cartões. */
+.rules{color:var(--muted);font-size:.92rem;margin-bottom:12px}
+.rules b{color:var(--ink);font-weight:600}
+/* Grade responsiva dos cartões de estatística. */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(138px,1fr));gap:10px;margin-bottom:18px}
+/* Um cartão de estatística (número grande + legenda). */
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.stat .v{font-family:var(--font-display);font-weight:800;font-size:1.65rem;line-height:1.1}
+.stat .l{color:var(--muted);font-size:.85rem;margin-top:3px}
+/* Cartão em destaque (Em risco): número com marca-texto amarelo. */
+.stat.hl .v{background:linear-gradient(transparent 60%,var(--hl) 60%);display:inline-block;padding:0 .12em;color:var(--ink)}
+:root[data-theme="dark"] .stat.hl .v{color:var(--hl-ink)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .stat.hl .v{color:var(--hl-ink)}}
+
+/* ==========================================================================
+   5. ABAS
+   Navegação entre Alunos, Notas e Presença.
+   ========================================================================== */
+/* Barra de abas com rolagem horizontal se faltar espaço. */
+.tabs{display:flex;gap:4px;border-bottom:2px solid var(--line);margin-bottom:16px;overflow-x:auto}
+/* Uma aba; a ativa (aria-selected) ganha cor e sublinhado. */
+.tab{
+  border:none;background:transparent;cursor:pointer;padding:10px 16px;font-weight:600;color:var(--muted);
+  border-bottom:3px solid transparent;margin-bottom:-2px;white-space:nowrap;border-radius:8px 8px 0 0;
+}
+.tab:hover{color:var(--ink)}
+.tab[aria-selected="true"]{color:var(--accent);border-bottom-color:var(--accent)}
+
+/* ==========================================================================
+   6. CARTÕES E TABELAS
+   Caixas brancas, tabelas, selos de situação e estados vazios.
+   ========================================================================== */
+/* Cartão branco com borda e sombra suave. */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:16px;margin-bottom:16px}
+.card>h2{margin-bottom:4px}
+.sub{color:var(--muted);font-size:.88rem}
+/* Barra com busca, filtro e botão de novo aluno. */
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px;align-items:center}
+.toolbar .grow{flex:1 1 220px;min-width:0;width:auto}
+/* Contêiner que permite rolar tabelas largas na horizontal. */
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+/* Tabelas: bordas só entre linhas. */
+table{border-collapse:collapse;width:100%}
+th,td{padding:10px 12px;text-align:left;vertical-align:middle;border-bottom:1px solid var(--line)}
+/* Cabeçalho de tabela (fundo suave e texto pequeno). */
+thead th{font-size:.85rem;color:var(--muted);font-weight:600;background:var(--surface2);white-space:nowrap}
+tbody tr:last-child td,tbody tr:last-child th{border-bottom:none}
+/* Caixa da tabela principal de alunos. */
+.rtable-wrap{background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);overflow:hidden}
+/* Números em destaque (médias, faltas) com a fonte de títulos. */
+.num{font-family:var(--font-display);font-weight:800;font-size:1.15rem}
+.dim{color:var(--muted)}
+/* Cores de texto de estado: verde, amarelo, vermelho. */
+.t-ok{color:var(--ok)} .t-warn{color:var(--warn)} .t-bad{color:var(--bad)}
+/* Botão com aparência de link (nome do aluno). */
+.link{background:none;border:none;padding:0;cursor:pointer;color:var(--ink);font-weight:600;text-align:left}
+.link:hover{color:var(--accent);text-decoration:underline}
+.name{font-size:1rem}
+/* SELO de situação; variações: ok, warn, bad, info, muted. */
+.badge{display:inline-block;padding:3px 10px;border-radius:999px;font-size:.82rem;font-weight:600;white-space:nowrap}
+.badge.ok{background:var(--ok-bg);color:var(--ok)}
+.badge.warn{background:var(--warn-bg);color:var(--warn)}
+.badge.bad{background:var(--bad-bg);color:var(--bad)}
+.badge.info{background:var(--info-bg);color:var(--info)}
+.badge.muted{background:var(--mut-bg);color:var(--muted)}
+/* Mensagem quando não há alunos, aulas ou resultados. */
+.empty{text-align:center;padding:36px 18px;color:var(--muted)}
+.empty h3{color:var(--ink);margin-bottom:6px}
+.empty .btn{margin-top:14px}
+
+/* ==========================================================================
+   7. MATRIZES
+   Tabelas de notas e de presença (coluna do aluno fixa ao rolar).
+   ========================================================================== */
+/* Primeira coluna (nome do aluno) fixa ao rolar para o lado. */
+.matrix th.sticky,.matrix td.sticky{position:sticky;left:0;background:var(--surface);z-index:1;min-width:150px;max-width:210px;font-weight:600;box-shadow:1px 0 0 var(--line)}
+.matrix thead th.sticky{background:var(--surface2);z-index:2}
+/* Células centralizadas das matrizes. */
+.matrix td.c,.matrix th.c{text-align:center;padding:8px 6px}
+/* Campo pequeno para digitar a nota. */
+.grade-in{width:68px;text-align:center;padding:7px 4px;min-height:38px}
+/* Cabeçalho de cada aula: data, conteúdo e botões (confirmar todos / excluir). */
+.cls-date{font-weight:600;color:var(--ink)}
+.cls-topic{font-size:.75rem;font-weight:400;max-width:90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cls-actions{display:flex;gap:2px;justify-content:center;margin-top:2px}
+.cls-actions button{border:none;background:transparent;cursor:pointer;color:var(--muted);width:26px;height:26px;border-radius:6px;font-size:.85rem}
+.cls-actions button:hover{background:var(--mut-bg);color:var(--ink)}
+/* BOTÃO REDONDO de presença da tabela. */
+.att-btn{width:38px;height:38px;border-radius:50%;border:2px solid transparent;cursor:pointer;font-weight:700;font-size:.95rem}
+/* Presença confirmada (verde cheio). */
+.att-btn.p{background:var(--ok);color:var(--surface);border-color:var(--ok)}
+.att-btn.f{background:transparent;color:var(--bad);border:2px dashed var(--bad);opacity:.5}
+.att-btn.f:hover{opacity:1;background:var(--bad-bg)}
+.att-btn.n{background:transparent;color:var(--muted);border:2px dashed var(--line)}
+/* Subtítulos dentro da ficha (Notas / Presença). */
+.sub-h{font-family:var(--font-display);font-size:1rem;font-weight:600;margin:16px 0 4px}
+/* Lista de aulas na ficha do aluno. */
+.att-list{display:grid;gap:6px;margin-top:8px}
+.att-item{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:6px 10px}
+/* BOTÃO em formato de pílula (Presente / Falta) na ficha. */
+.att-pill{min-width:104px;padding:6px 14px;border-radius:999px;cursor:pointer;font-weight:600;font-size:.88rem;border:2px solid transparent}
+.att-pill.p{background:var(--ok);color:var(--surface);border-color:var(--ok)}
+.att-pill.f{background:transparent;color:var(--bad);border:2px dashed var(--bad)}
+.att-pill.n{background:transparent;color:var(--muted);border:2px dashed var(--line)}
+/* Legenda abaixo da tabela de presença. */
+.legend{display:flex;flex-wrap:wrap;gap:14px;margin-top:12px;font-size:.85rem;color:var(--muted)}
+
+/* ==========================================================================
+   8. FORMULÁRIOS EM LINHA
+   Painel de avaliações e formulário de nova aula.
+   ========================================================================== */
+/* Linha do painel de avaliações: nome, peso, % da média e remover. */
+.eval-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.eval-row .in{width:auto}
+.eval-row .ev-name{flex:1 1 180px;min-width:0}
+.eval-row .w{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:.9rem}
+.eval-row .w .in{width:74px;text-align:center}
+.eval-row .pct{color:var(--muted);font-size:.85rem;min-width:96px}
+/* Formulário horizontal (nova avaliação, nova aula). */
+.inline-form{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-top:12px}
+.inline-form label{display:flex;flex-direction:column;gap:4px;font-size:.88rem;font-weight:500}
+.inline-form .grow{flex:1 1 200px}
+.inline-form .in{width:100%}
+.inline-form .w-sm{width:84px}
+.inline-form .w-date{width:170px}
+
+/* ==========================================================================
+   9. PROGRESSO E FICHA
+   Barra de progresso da nota e cartões de semestre na ficha do aluno.
+   ========================================================================== */
+/* BARRA DE PROGRESSO da nota: .reach = máximo alcançável | .acc = pontos já acumulados | .mark = nota mínima. */
+.bar{position:relative;height:14px;border-radius:999px;background:var(--mut-bg);margin:10px 0 6px;overflow:visible}
+.bar .reach{position:absolute;inset:0 auto 0 0;border-radius:999px;background:var(--accent-soft)}
+.bar .acc{position:absolute;inset:0 auto 0 0;border-radius:999px;background:var(--accent)}
+.bar .mark{position:absolute;top:-5px;bottom:-5px;width:3px;background:var(--hl);border-radius:2px;box-shadow:0 0 0 1px var(--ink)}
+.bar-legend{display:flex;justify-content:space-between;font-size:.78rem;color:var(--muted)}
+/* Cartão de um semestre na ficha do aluno (borda colorida se for o atual). */
+.sem-card{border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:14px;background:var(--surface2)}
+.sem-card.current{border-color:var(--accent)}
+.sem-card header{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;margin-bottom:6px}
+/* Lista de resumos (chave: valor) da ficha. */
+.kv{display:grid;gap:4px;margin-top:10px;font-size:.93rem}
+/* Tabela compacta de notas da ficha. */
+.mini{width:100%;margin-top:10px;font-size:.9rem}
+.mini th,.mini td{padding:6px 8px}
+.mini td:last-child,.mini th:last-child{text-align:right}
+
+/* ==========================================================================
+   10. JANELAS (DIALOG) E AVISOS
+   Janela da ficha/formulários, confirmação e toast.
+   ========================================================================== */
+/* JANELA (<dialog>): largura máxima 760px, rolagem interna se for alta. */
+dialog{
+  border:none;padding:0;border-radius:18px;background:var(--surface);color:var(--ink);
+  width:min(760px,calc(100% - 24px));max-height:88vh;max-height:88dvh;overflow:auto;box-shadow:0 24px 70px rgba(5,10,30,.4);
+}
+/* Fundo escurecido atrás da janela. */
+dialog::backdrop{background:rgba(10,16,40,.55)}
+/* Conteúdo interno da janela (o padding fica aqui para o clique fora fechar). */
+.modal-in{padding:20px}
+.modal-in.small{max-width:440px}
+/* Cabeçalho da janela: título + botão fechar. */
+.modal-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
+/* Rodapé da janela com os botões de ação alinhados à direita. */
+.modal-foot{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:14px}
+.modal-foot .spacer{margin-right:auto}
+.confirm-msg{margin-bottom:6px;font-size:1.02rem}
+hr{border:none;border-top:1px solid var(--line);margin:18px 0}
+.row{display:flex;gap:8px;margin-top:10px}
+
+/* AVISO rápido (toast) flutuante no rodapé, respeitando a área segura do celular. */
+#toast{
+  position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);
+  background:var(--ink);color:var(--bg);padding:11px 18px;border-radius:12px;max-width:min(92vw,520px);
+  opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:100;font-weight:500;text-align:center;
+}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+#toast.err{background:var(--bad);color:#fff}
+
+/* CELULAR (até 720px): a tabela de alunos vira uma lista de cartões, cada célula mostra seu rótulo (data-label). */
+@media(max-width:720px){
+  h1{font-size:1.45rem}
+  .rtable thead{display:none}
+  .rtable,.rtable tbody,.rtable tr,.rtable td{display:block;width:100%}
+  .rtable tr{border-bottom:1px solid var(--line);padding:12px 14px}
+  .rtable tbody tr:last-child{border-bottom:none}
+  .rtable td{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;padding:5px 0;border:none;text-align:right}
+  .rtable td::before{content:attr(data-label);color:var(--muted);font-size:.82rem;text-align:left;flex:0 0 34%;padding-top:2px}
+}
+/* Acessibilidade: remove animações para quem pede menos movimento no sistema. */
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}

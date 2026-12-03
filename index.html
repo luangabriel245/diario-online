@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<!--
+  DIÁRIO DO PROFESSOR — index.html
+  Estrutura (HTML) da página. O visual está em css/style.css e a lógica em js/script.js.
+  As áreas vazias (#summary, #view, #dlg...) são preenchidas pelo JavaScript.
+-->
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <!-- Responsivo: ajusta a página à largura do celular (viewport-fit=cover usa a tela toda) -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Diário do Professor</title>
+
+  <!-- Fontes do Google (títulos e texto). Sem internet, o navegador usa fontes padrão. -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+
+  <!-- Estilos do sistema -->
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="app">
+
+    <!-- ========== TOPO: título, seletor de semestre e ações ========== -->
+    <header class="top">
+      <div class="brand">
+        <h1>Diário do <span>Professor</span></h1>
+        <p>Alunos, notas e presença em um só lugar</p>
+      </div>
+      <div class="top-actions">
+        <!-- Lista de semestres (preenchida por renderSemSelect) -->
+        <label class="sem-select">Semestre
+          <select id="semSelect" class="in" aria-label="Semestre atual"></select>
+        </label>
+        <!-- data-action indica qual ação o JavaScript executa ao clicar -->
+        <button class="btn" data-action="sem-new">Novo semestre</button>
+        <button class="btn" data-action="sem-edit">Regras</button>
+        <button class="btn" data-action="backup">Backup</button>
+      </div>
+    </header>
+
+    <!-- ========== RESUMO: regras do semestre e cartões de estatística (preenchido por renderSummary) ========== -->
+    <section id="summary" aria-label="Resumo do semestre"></section>
+
+    <!-- ========== ABAS: data-tab define qual tela abrir ========== -->
+    <nav class="tabs" role="tablist" aria-label="Seções">
+      <button class="tab" role="tab" data-tab="overview">Alunos</button>
+      <button class="tab" role="tab" data-tab="grades">Notas</button>
+      <button class="tab" role="tab" data-tab="attendance">Presença</button>
+    </nav>
+
+    <!-- ========== CONTEÚDO DA ABA ATIVA (preenchido por renderView) ========== -->
+    <main id="view"></main>
+  </div>
+
+  <!-- Janela principal: ficha do aluno, formulários e backup -->
+  <dialog id="dlg"></dialog>
+
+  <!-- Janela de confirmação (excluir, restaurar backup...) -->
+  <dialog id="confirmDlg"></dialog>
+
+  <!-- Aviso rápido (toast); aria-live faz leitores de tela anunciarem a mensagem -->
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <!-- Lógica do sistema. Fica no fim do body para que os elementos acima já existam ao rodar. -->
+  <script src="js/script.js"></script>
+</body>
+</html>
